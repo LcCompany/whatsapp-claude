@@ -6,6 +6,17 @@ connect whatsapp to claude code. send a message to yourself, claude code runs th
 whatsapp → whatsapp-bot.js → claude code cli → response → whatsapp
 ```
 
+## features
+
+- `/claude <task>` - run any task with claude code
+- `/cc <task>` - continue a previous conversation session
+- `/cancel` - kill a running task
+- `/status` - check if a task is running
+- message queue - send multiple tasks, they run sequentially
+- image/file support - attach media to your message, claude receives it
+- markdown → whatsapp formatting - bold, headings, links auto-convert
+- 30-minute task timeout - kills hung tasks automatically
+
 ## how it works
 
 1. you message yourself on whatsapp: `/claude list files in this project`
@@ -24,7 +35,7 @@ whatsapp → whatsapp-bot.js → claude code cli → response → whatsapp
 ### install
 
 ```bash
-git clone https://github.com/Ejae-dev/whatsapp-claude.git
+git clone https://github.com/LcCompany/whatsapp-claude.git
 cd whatsapp-claude
 npm install
 ```
@@ -41,7 +52,7 @@ node whatsapp-bot.js
 
 ## usage
 
-send any message starting with `/claude` to your own chat:
+send messages to your own chat:
 
 ```
 /claude what time is it
@@ -49,7 +60,34 @@ send any message starting with `/claude` to your own chat:
 /claude create a python script that prints hello world
 ```
 
-claude code runs in your project directory with full access to your tools and files.
+### continue a session
+
+use `/cc` to continue from the previous conversation:
+
+```
+/cc now add error handling to that script
+/cc explain what you just changed
+```
+
+### cancel a running task
+
+```
+/cancel
+```
+
+### check task status
+
+```
+/status
+```
+
+### send images or files
+
+attach a file to your message with a `/claude` command. the media gets downloaded and passed to claude code as a file path.
+
+### message queue
+
+if you send a new `/claude` task while one is running, it gets queued and runs after the current task finishes. you'll see your position in the queue.
 
 ## run on a schedule (cron)
 
@@ -73,14 +111,18 @@ you can also combine cron with whatsapp - have cron trigger a task and pipe the 
 - `WORKSPACE` in `whatsapp-bot.js` - defaults to `process.cwd()`, change to set claude code's working directory
 - `--dangerously-skip-permissions` - removes permission prompts so claude code runs autonomously. remove this flag if you want manual approval for each action
 - `POLL_INTERVAL` - how often to check for new messages (default: 2000ms)
+- `TASK_TIMEOUT_MS` - max task duration before auto-kill (default: 30 minutes)
 
 ## how it works (technical)
 
 - uses [whatsapp-web.js](https://github.com/pedroslopez/whatsapp-web.js) to connect to whatsapp
 - polls your "message yourself" chat every 2 seconds
 - spawns claude code as a child process with `-p` (prompt mode)
-- captures stdout, strips ansi codes, chunks to 4000 chars (whatsapp limit)
+- captures stdout, strips ansi codes, converts markdown to whatsapp formatting
+- chunks output to 4000 chars (whatsapp limit)
 - sends result back with retry logic (3 attempts, 3s between)
+- queues multiple tasks and processes them sequentially
+- media attachments are saved to temp, passed to claude, then cleaned up
 
 ## notes
 

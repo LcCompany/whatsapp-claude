@@ -12,3 +12,6 @@ dist/
 .gemini/
 .opencode/
 .agents/
+whatsappbot.bat
+nul
+package-lock.json
